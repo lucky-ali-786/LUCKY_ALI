@@ -213,6 +213,8 @@ export function Hero({
                     <img
                       src={portraitSrc}
                       alt="Lucky Ali — Full-Stack and Gen AI Engineer"
+                      fetchPriority="high"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       onError={handleImageError}
                       className="h-full w-full object-cover object-top"

@@ -10,8 +10,11 @@ import {
   GitBranch,
   GithubLogo,
   ArrowUpRight,
+  BookOpenText,
 } from '@phosphor-icons/react';
 import {
+  ENGINEERING_NOTES,
+  OTHER_EXPERIMENTS,
   PROJECTS,
   PROJECT_FILTERS,
   type ProjectCategory,
@@ -23,6 +26,9 @@ import { ProjectMockup } from './ProjectMockups';
 
 interface ProjectsSectionProps {
   onOpenProjectModal: (project: ProjectItem, initialTab: 'preview' | 'architecture') => void;
+  experimentsExpanded: boolean;
+  onToggleExperiments: () => void;
+  onOpenEngineeringNotes: (noteId?: string) => void;
 }
 
 function ProjectIcon({ icon }: { icon: ProjectIconKey }) {
@@ -38,7 +44,12 @@ function ProjectIcon({ icon }: { icon: ProjectIconKey }) {
   }
 }
 
-export function ProjectsSection({ onOpenProjectModal }: ProjectsSectionProps) {
+export function ProjectsSection({
+  onOpenProjectModal,
+  experimentsExpanded,
+  onToggleExperiments,
+  onOpenEngineeringNotes,
+}: ProjectsSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('All');
 
   const visibleProjects = useMemo(
@@ -310,6 +321,100 @@ export function ProjectsSection({ onOpenProjectModal }: ProjectsSectionProps) {
             })}
           </AnimatePresence>
         </motion.div>
+
+        {/* Subtle Progressive-Disclosure Footer Row: Other Experiments + Engineering Notes */}
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800/70 pt-5">
+          <button
+            type="button"
+            onClick={onToggleExperiments}
+            aria-expanded={experimentsExpanded}
+            aria-controls="other-experiments"
+            data-testid="toggle-experiments-btn"
+            className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-zinc-800/90 bg-[#111115]/80 px-3.5 py-1.5 font-mono text-xs font-medium text-zinc-300 transition-colors hover:border-blue-500/40 hover:text-white"
+          >
+            <span>
+              {experimentsExpanded ? 'Hide other builds ↑' : 'View more builds →'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onOpenEngineeringNotes()}
+            data-testid="open-notes-btn"
+            className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-zinc-800/90 bg-[#111115]/80 px-3.5 py-1.5 font-mono text-xs font-medium text-zinc-300 transition-colors hover:border-blue-500/40 hover:text-blue-200"
+          >
+            <BookOpenText size={14} weight="duotone" className="text-blue-400" />
+            <span>Read Engineering Notes ({ENGINEERING_NOTES.length}) →</span>
+          </button>
+        </div>
+
+        {/* Collapsible Other Experiments Drawer (Single-Row Compact List) */}
+        <AnimatePresence initial={false}>
+          {experimentsExpanded && (
+            <motion.div
+              id="other-experiments"
+              data-testid="other-experiments-drawer"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              className="overflow-hidden"
+            >
+              <div className="glass-surface mt-4 overflow-hidden rounded-2xl">
+                <div className="flex items-center justify-between border-b border-zinc-800/80 bg-[#0D0D12] px-4 py-2.5 sm:px-5">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-blue-400">
+                    Other Experiments &amp; CLI Tooling
+                  </span>
+                  <span className="font-mono text-[11px] text-zinc-500">
+                    {OTHER_EXPERIMENTS.length} builds
+                  </span>
+                </div>
+
+                <ul className="divide-y divide-zinc-800/75">
+                  {OTHER_EXPERIMENTS.map((item) => (
+                    <li
+                      key={item.id}
+                      className="flex flex-col gap-3 px-4 py-3.5 transition-colors hover:bg-zinc-900/40 sm:px-5 lg:flex-row lg:items-center lg:justify-between lg:gap-4"
+                    >
+                      <div className="flex min-w-0 flex-1 flex-col gap-1 lg:flex-row lg:items-baseline lg:gap-3">
+                        <span className="shrink-0 text-sm font-semibold text-zinc-100">
+                          {item.title}
+                        </span>
+                        <span className="truncate text-xs text-zinc-400">
+                          {item.description}
+                        </span>
+                      </div>
+
+                      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 lg:justify-end">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {item.stack.map((tech) => (
+                            <span
+                              key={tech}
+                              className="rounded border border-zinc-800 bg-zinc-900/80 px-2 py-0.5 font-mono text-[10.5px] text-zinc-400"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+
+                        <a
+                          href={item.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`View ${item.title} on GitHub`}
+                          title={`Open ${item.title} on GitHub`}
+                          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900/80 text-zinc-400 transition-colors hover:border-blue-500/45 hover:text-white"
+                        >
+                          <GithubLogo size={14} weight="regular" />
+                        </a>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </section>
   );

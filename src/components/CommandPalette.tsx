@@ -13,8 +13,16 @@ import {
   Phone,
   ArrowElbowDownLeft,
   X,
+  BookOpenText,
+  Flask,
 } from '@phosphor-icons/react';
-import { PROFILE, PROJECTS, type ProjectItem } from '../data/portfolio';
+import {
+  ENGINEERING_NOTES,
+  OTHER_EXPERIMENTS,
+  PROFILE,
+  PROJECTS,
+  type ProjectItem,
+} from '../data/portfolio';
 import {
   filterCommandItems,
   type CommandActionItem,
@@ -28,6 +36,8 @@ interface CommandPaletteProps {
   onOpenResume: () => void;
   onDownloadResume: () => void;
   onCopyText: (value: string, label: string) => void;
+  onOpenEngineeringNote: (noteId: string) => void;
+  onOpenOtherExperiments: () => void;
 }
 
 interface ExecutableCommand extends CommandActionItem {
@@ -40,7 +50,9 @@ interface ExecutableCommand extends CommandActionItem {
     | 'resume'
     | 'github'
     | 'leetcode'
-    | 'linkedin';
+    | 'linkedin'
+    | 'note'
+    | 'experiments';
   run: () => void;
 }
 
@@ -64,6 +76,10 @@ function CommandIcon({ type }: { type: ExecutableCommand['iconType'] }) {
       return <Code size={16} weight="regular" className="text-zinc-300" />;
     case 'linkedin':
       return <LinkedinLogo size={16} weight="regular" className="text-zinc-300" />;
+    case 'note':
+      return <BookOpenText size={16} weight="duotone" className="text-blue-400" />;
+    case 'experiments':
+      return <Flask size={16} weight="duotone" className="text-blue-400" />;
   }
 }
 
@@ -75,6 +91,8 @@ export function CommandPalette({
   onOpenResume,
   onDownloadResume,
   onCopyText,
+  onOpenEngineeringNote,
+  onOpenOtherExperiments,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -154,7 +172,46 @@ export function CommandPalette({
       return items;
     });
 
+    projectCommands.push({
+      id: 'proj-other-experiments',
+      label: 'Other Experiments — View more builds',
+      subtitle: OTHER_EXPERIMENTS.map((item) => item.title).join(', '),
+      group: 'Projects',
+      keywords: [
+        'experiments',
+        'more',
+        'builds',
+        'spark cli',
+        'rag',
+        'voice',
+        'leetcode',
+        'drawer',
+      ],
+      iconType: 'experiments',
+      run: () => onOpenOtherExperiments(),
+    });
+
+    const noteCommands: ExecutableCommand[] = ENGINEERING_NOTES.map((note) => ({
+      id: `note-${note.id}`,
+      label: `Engineering Note: ${note.title}`,
+      subtitle: `${note.projectRef} · ${note.readTime}`,
+      group: 'Quick Actions',
+      keywords: [
+        'notes',
+        'engineering',
+        'writeup',
+        'article',
+        'crypto',
+        'langgraph',
+        'bullmq',
+        note.projectRef.toLowerCase(),
+      ],
+      iconType: 'note',
+      run: () => onOpenEngineeringNote(note.id),
+    }));
+
     const quickCommands: ExecutableCommand[] = [
+      ...noteCommands,
       {
         id: 'action-resume',
         label: 'Open Resume Quick-View',
@@ -239,7 +296,15 @@ export function CommandPalette({
     ];
 
     return [...navCommands, ...projectCommands, ...quickCommands];
-  }, [onCopyText, onDownloadResume, onNavigate, onOpenProject, onOpenResume]);
+  }, [
+    onCopyText,
+    onDownloadResume,
+    onNavigate,
+    onOpenEngineeringNote,
+    onOpenOtherExperiments,
+    onOpenProject,
+    onOpenResume,
+  ]);
 
   const filtered = useMemo(
     () => filterCommandItems(allCommands, query),

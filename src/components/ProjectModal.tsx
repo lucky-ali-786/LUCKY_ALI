@@ -28,6 +28,7 @@ interface ProjectModalProps {
   project: ProjectItem | null;
   initialTab: ModalTab;
   onClose: () => void;
+  onTabChange?: (project: ProjectItem, tab: ModalTab) => void;
 }
 
 function LayerIcon({ layer }: { layer: ArchitectureNode['layer'] }) {
@@ -51,18 +52,46 @@ export function ProjectModal({
   project,
   initialTab,
   onClose,
+  onTabChange,
 }: ProjectModalProps) {
   const [activeTab, setActiveTab] = useState<ModalTab>(initialTab);
   const [viewport, setViewport] = useState<ViewportMode>('desktop');
   const [iframeLoaded, setIframeLoaded] = useState(false);
+  const [coldStartSlow, setColdStartSlow] = useState(false);
 
   const hasLiveDemo = Boolean(project?.hasPublicLiveDemo && project?.liveUrl);
+  const effectiveTab: ModalTab = hasLiveDemo ? activeTab : 'architecture';
 
   useEffect(() => {
     setActiveTab(hasLiveDemo ? initialTab : 'architecture');
     setViewport('desktop');
     setIframeLoaded(false);
+    setColdStartSlow(false);
   }, [project, initialTab, hasLiveDemo]);
+
+  useEffect(() => {
+    if (!project || effectiveTab !== 'preview' || iframeLoaded || !project.liveUrl) {
+      setColdStartSlow(false);
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setColdStartSlow(true);
+    }, 8000);
+
+    return () => window.clearTimeout(timer);
+  }, [project, effectiveTab, iframeLoaded]);
+
+  const handleTabSwitch = (nextTab: ModalTab) => {
+    setActiveTab(nextTab);
+    if (nextTab === 'preview') {
+      setIframeLoaded(false);
+      setColdStartSlow(false);
+    }
+    if (project) {
+      onTabChange?.(project, nextTab);
+    }
+  };
 
   useEffect(() => {
     if (!project) return;
@@ -81,8 +110,6 @@ export function ProjectModal({
       : viewport === 'tablet'
         ? 'w-full max-w-[768px]'
         : 'w-full max-w-[390px]';
-
-  const effectiveTab: ModalTab = hasLiveDemo ? activeTab : 'architecture';
 
   return (
     <AnimatePresence>
@@ -131,10 +158,7 @@ export function ProjectModal({
                     type="button"
                     role="tab"
                     aria-selected={effectiveTab === 'preview'}
-                    onClick={() => {
-                      setActiveTab('preview');
-                      setIframeLoaded(false);
-                    }}
+                    onClick={() => handleTabSwitch('preview')}
                     className={`inline-flex min-h-[34px] items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
                       effectiveTab === 'preview'
                         ? 'border border-blue-500/40 bg-blue-600/20 text-white'
@@ -149,7 +173,7 @@ export function ProjectModal({
                     type="button"
                     role="tab"
                     aria-selected={effectiveTab === 'architecture'}
-                    onClick={() => setActiveTab('architecture')}
+                    onClick={() => handleTabSwitch('architecture')}
                     className={`inline-flex min-h-[34px] items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
                       effectiveTab === 'architecture'
                         ? 'border border-blue-500/40 bg-blue-600/20 text-white'
@@ -186,7 +210,12 @@ export function ProjectModal({
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn-cobalt inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-semibold text-white"
+                      data-testid="modal-open-new-tab"
+                      className={`btn-cobalt inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-semibold text-white transition-all ${
+                        coldStartSlow
+                          ? 'ring-2 ring-blue-300/90 ring-offset-2 ring-offset-[#0E0E13] shadow-[0_0_24px_rgba(59,130,246,0.75)]'
+                          : ''
+                      }`}
                     >
                       <span>Open in New Tab</span>
                       <ArrowUpRight size={14} weight="regular" />
@@ -236,6 +265,7 @@ export function ProjectModal({
                           key={item.id}
                           type="button"
                           onClick={() => setViewport(item.id)}
+                          aria-label={item.label}
                           aria-pressed={isCurrent}
                           className={`inline-flex min-h-[34px] items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
                             isCurrent
@@ -251,7 +281,11 @@ export function ProjectModal({
                   </div>
 
                   <span className="font-mono text-[11px] text-zinc-400">
-                    {iframeLoaded ? 'Frame loaded' : 'Connecting to deployment…'}
+                    {iframeLoaded
+                      ? 'Frame loaded'
+                      : coldStartSlow
+                        ? 'Still waking up — Open in New Tab works immediately'
+                        : 'Connecting to deployment…'}
                   </span>
                 </div>
 
@@ -267,10 +301,16 @@ export function ProjectModal({
                           <div className="h-5 w-40 animate-pulse rounded bg-zinc-800" />
                           <div className="h-5 w-24 animate-pulse rounded bg-zinc-800" />
                         </div>
-                        <div className="my-auto flex flex-col items-center gap-3 text-center">
+                        <div className="my-auto flex flex-col items-center gap-2.5 px-4 text-center">
                           <div className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-700 border-t-blue-500" />
-                          <p className="font-mono text-xs text-zinc-400">
+                          <p className="font-mono text-xs text-zinc-300">
                             Loading {project.liveUrl}
+                          </p>
+                          <p
+                            data-testid="cold-start-notice"
+                            className="max-w-sm text-xs leading-relaxed text-zinc-400"
+                          >
+                            Backend instance waking up — initial cold start may take 15–40s.
                           </p>
                         </div>
                         <div className="grid grid-cols-3 gap-3">
@@ -303,7 +343,7 @@ export function ProjectModal({
                   </div>
                   <button
                     type="button"
-                    onClick={() => setActiveTab('architecture')}
+                    onClick={() => handleTabSwitch('architecture')}
                     className="whitespace-nowrap font-medium text-blue-400 hover:text-blue-300"
                   >
                     Inspect System Architecture →
@@ -395,6 +435,34 @@ export function ProjectModal({
                         </div>
                       ))}
                     </div>
+                  </div>
+
+                  {/* Key Engineering Trade-offs */}
+                  <div
+                    data-testid="engineering-tradeoffs"
+                    className="rounded-2xl border border-zinc-800/90 bg-[#0D0D12] p-5"
+                  >
+                    <div className="flex items-center justify-between gap-2 border-b border-zinc-800/80 pb-3">
+                      <h5 className="font-mono text-xs font-semibold uppercase tracking-wider text-blue-400">
+                        Key Engineering Trade-offs
+                      </h5>
+                      <span className="font-mono text-[11px] text-zinc-500">
+                        Design Rationale
+                      </span>
+                    </div>
+                    <ul className="mt-4 space-y-3">
+                      {project.engineeringTradeoffs.map((tradeoff, idx) => (
+                        <li
+                          key={idx}
+                          className="flex items-start gap-3 text-sm leading-relaxed text-zinc-300"
+                        >
+                          <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border border-blue-500/35 bg-blue-500/10 font-mono text-[10px] font-semibold text-blue-300">
+                            {idx + 1}
+                          </span>
+                          <span>{tradeoff}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
 
                   {/* Key Engineering Decisions */}

@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PROJECTS } from '../data/portfolio';
+import {
+  PROJECTS,
+  OTHER_EXPERIMENTS,
+  ENGINEERING_NOTES,
+  RESUME_URL,
+  RESUME_FILENAME,
+} from '../data/portfolio';
 import {
   filterProjects,
   filterCommandItems,
@@ -8,6 +14,7 @@ import {
   getSubmissionIntensityLevel,
   formatISTTime,
   getActiveSectionId,
+  isPortfolioHomeRoute,
 } from './portfolioUtils';
 
 test('filterProjects returns all 4 projects for All and accurate subsets per category', () => {
@@ -22,6 +29,26 @@ test('filterProjects returns all 4 projects for All and accurate subsets per cat
   // Verify live demo flags match CipherDrop & Apex Builder having no live preview
   const liveDemoSlugs = PROJECTS.filter((p) => p.hasPublicLiveDemo).map((p) => p.slug);
   assert.deepEqual(liveDemoSlugs, ['nexus', 'graph-cv']);
+
+  // Verify every flagship project has 3 engineering trade-offs
+  for (const project of PROJECTS) {
+    assert.equal(project.engineeringTradeoffs.length, 3);
+  }
+});
+
+test('secondary experiments, engineering notes, and resume metadata are properly configured', () => {
+  assert.equal(OTHER_EXPERIMENTS.length, 4);
+  assert.equal(ENGINEERING_NOTES.length, 2);
+  assert.equal(RESUME_URL, '/Lucky_Ali_Resume.pdf');
+  assert.equal(RESUME_FILENAME, 'Lucky_Ali_Resume.pdf');
+});
+
+test('isPortfolioHomeRoute allows root and rejects unknown subpaths', () => {
+  assert.equal(isPortfolioHomeRoute('/'), true);
+  assert.equal(isPortfolioHomeRoute(''), true);
+  assert.equal(isPortfolioHomeRoute('/index.html'), true);
+  assert.equal(isPortfolioHomeRoute('/unknown-page'), false);
+  assert.equal(isPortfolioHomeRoute('/projects/404'), false);
 });
 
 test('filterCommandItems performs multi-token case-insensitive matching', () => {

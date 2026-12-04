@@ -15,6 +15,8 @@ import {
   ACHIEVEMENTS,
   PROFILE,
   PROJECTS,
+  RESUME_FILENAME,
+  RESUME_UPDATED_LABEL,
   RESUME_URL,
   SKILL_GROUPS,
   TIMELINE_ENTRIES,
@@ -87,9 +89,17 @@ export function ResumeModal({
                   <FileText size={17} weight="duotone" className="text-blue-400" />
                 </span>
                 <div>
-                  <h3 className="text-sm font-bold text-zinc-50">
-                    {PROFILE.name} — Resume
-                  </h3>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-sm font-bold text-zinc-50">
+                      {PROFILE.name} — Resume
+                    </h3>
+                    <span
+                      data-testid="resume-updated-badge"
+                      className="rounded-md border border-zinc-800 bg-[#0A0A0E] px-2 py-0.5 font-mono text-[10px] font-medium text-zinc-400"
+                    >
+                      {RESUME_UPDATED_LABEL}
+                    </span>
+                  </div>
                   <p className="font-mono text-[11px] text-zinc-400">
                     B.Tech CSE · BIT Mesra · 9.06 CGPA
                   </p>
@@ -158,9 +168,10 @@ export function ResumeModal({
                 </button>
                 <a
                   href={RESUME_URL}
+                  download={RESUME_FILENAME}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Open original PDF in new tab"
+                  aria-label="Open or save Lucky_Ali_Resume.pdf in new tab"
                   className="hidden h-9 w-9 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:border-zinc-700 hover:text-white sm:inline-flex"
                 >
                   <ArrowUpRight size={15} weight="regular" />

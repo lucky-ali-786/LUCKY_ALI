@@ -255,3 +255,13 @@ export async function downloadPdfFile(
     return false;
   }
 }
+
+/**
+ * Return true if the current browser pathname resolves to the portfolio home route.
+ * Hash anchors (e.g. /#projects) keep pathname === "/" so they stay on the home route.
+ */
+export function isPortfolioHomeRoute(pathname: string): boolean {
+  const normalized = pathname.trim();
+  return normalized === '' || normalized === '/' || normalized === '/index.html';
+}
+

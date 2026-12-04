@@ -31,6 +31,35 @@ export interface ProjectItem {
   hasPublicLiveDemo: boolean;
   architectureNodes: ArchitectureNode[];
   architectureMetrics: { label: string; value: string }[];
+  engineeringTradeoffs: string[];
+}
+
+export interface OtherExperiment {
+  id: string;
+  title: string;
+  description: string;
+  stack: string[];
+  githubUrl: string;
+}
+
+export interface EngineeringNoteSection {
+  heading: string;
+  body: string;
+  codeBlock?: {
+    label: string;
+    code: string;
+  };
+}
+
+export interface EngineeringNote {
+  id: string;
+  slug: string;
+  title: string;
+  projectRef: string;
+  readTime: string;
+  dateLabel: string;
+  summary: string;
+  sections: EngineeringNoteSection[];
 }
 
 export interface EngineeringPillar {
@@ -69,9 +98,17 @@ export interface AchievementItem {
   linkLabel?: string;
 }
 
-export const RESUME_URL = '/assets/aistudio/latest_resume1_cc4a711f.pdf';
+export const RESUME_URL = '/Lucky_Ali_Resume.pdf';
+export const RESUME_FILENAME = 'Lucky_Ali_Resume.pdf';
+export const RESUME_UPDATED_LABEL = 'Updated Dec 2026';
 export const PORTRAIT_URL = '/src/assets/images/lucky_ali_portrait_1796408562700.jpg';
 export const PORTRAIT_FALLBACK_URL = '/assets/aistudio/Screenshot_2026-12-04_220536_98323213.png';
+
+export const LEETCODE_CONSISTENCY = {
+  badgeLabel: '500 Days Badge',
+  fallbackActiveDays: 364,
+  fallbackMaxStreak: 292,
+} as const;
 
 export const PROFILE = {
   name: 'Lucky Ali',
@@ -206,6 +243,11 @@ export const PROJECTS: ProjectItem[] = [
       { label: 'Async Pipeline', value: 'BullMQ + ClamAV' },
       { label: 'Observability', value: 'Prometheus / Grafana' },
     ],
+    engineeringTradeoffs: [
+      'Keeps decryption keys exclusively in the URL #hash fragment so browsers never send keys to the server in HTTP requests.',
+      'Uses HMAC-SHA256 blind indexing to support fast searchable lookups without decrypting document metadata server-side.',
+      'Offloads ClamAV malware scanning to isolated BullMQ/Redis workers so large encrypted uploads never block API response times.',
+    ],
   },
   {
     id: 'nexus',
@@ -269,6 +311,11 @@ export const PROJECTS: ProjectItem[] = [
       { label: 'Query Latency', value: '-50%' },
       { label: 'Documented APIs', value: '30+ Swagger' },
       { label: 'Task Reliability', value: '99.9%' },
+    ],
+    engineeringTradeoffs: [
+      'Decouples media processing and Gemini AI tasks through BullMQ/Redis queues to maintain 99.9% task reliability under load spikes.',
+      'Stores short-lived OTPs in Redis with TTL instead of MongoDB to eliminate unnecessary database write/read contention.',
+      'Pairs strict RBAC and rate limiting across 30+ endpoints with DOMPurify sanitization to mitigate XSS at the content layer.',
     ],
   },
   {
@@ -335,6 +382,11 @@ export const PROJECTS: ProjectItem[] = [
       { label: 'LaTeX Server Load', value: '0% (Client)' },
       { label: 'Orchestration', value: 'LangGraph + BullMQ' },
     ],
+    engineeringTradeoffs: [
+      'Processes resumes and job descriptions as images via Cloudinary + Gemini rather than raw PDF text extraction to preserve 100% layout fidelity.',
+      'Runs multi-step LangGraph evaluations asynchronously via BullMQ/Redis workers to eliminate HTTP gateway timeouts during heavy LLM inference.',
+      'Runs the Monaco LaTeX editor entirely client-side to keep editing instantaneous with zero backend compute overhead.',
+    ],
   },
   {
     id: 'apex-builder',
@@ -397,6 +449,115 @@ export const PROJECTS: ProjectItem[] = [
       { label: 'Rate-Limit Check', value: '<15ms' },
       { label: 'Lighthouse Score', value: '99 / 100' },
       { label: 'Task Reliability', value: '99.99%' },
+    ],
+    engineeringTradeoffs: [
+      'Uses state-aware context pruning before Gemini API calls to cut token usage by 70% while keeping generation latency under 2 seconds.',
+      'Executes generated UI code inside isolated E2B Sandboxes orchestrated by Inngest background jobs for safe, timeout-free execution.',
+      'Enforces Pro-tier rate limits via PostgreSQL/Clerk checks at sub-15ms latency to block abuse without slowing down normal requests.',
+    ],
+  },
+];
+
+export const OTHER_EXPERIMENTS: OtherExperiment[] = [
+  {
+    id: 'spark-cli',
+    title: 'Spark CLI',
+    description:
+      'Autonomous Node.js CLI coding agent (gemini-2.5-flash-lite) with agent/ask/plan modes, Google Search, and shell tool calling.',
+    stack: ['Node.js', 'Gemini API', 'CLI'],
+    githubUrl: 'https://github.com/lucky-ali-786?tab=repositories&q=spark',
+  },
+  {
+    id: 'pdf-rag-pipeline',
+    title: 'PDF RAG Pipeline',
+    description:
+      'Document QA agent using LangChain, Qdrant vector search, Google GenAI embeddings, and Reciprocal Rank Fusion (RRF).',
+    stack: ['Python', 'LangChain', 'Qdrant'],
+    githubUrl: 'https://github.com/lucky-ali-786?tab=repositories&q=rag',
+  },
+  {
+    id: 'voice-ai-coding-assistant',
+    title: 'Voice AI Coding Assistant',
+    description:
+      'Voice-driven coding agent with LangGraph, MongoDB checkpointing, and automated terminal file generation.',
+    stack: ['Python', 'LangGraph', 'MongoDB'],
+    githubUrl: 'https://github.com/lucky-ali-786?tab=repositories&q=voice',
+  },
+  {
+    id: 'leetcode-test-case-generator',
+    title: 'LeetCode Test Case Generator',
+    description:
+      'Automated edge-case generator combining the LeetCode GraphQL API with Gemini 2.5 Flash.',
+    stack: ['JavaScript', 'GraphQL', 'Gemini API'],
+    githubUrl: 'https://github.com/lucky-ali-786?tab=repositories&q=leetcode',
+  },
+];
+
+export const ENGINEERING_NOTES: EngineeringNote[] = [
+  {
+    id: 'note-web-crypto-zk',
+    slug: 'zero-knowledge-web-crypto',
+    title: 'Zero-Knowledge Client-Side Encryption with Web Crypto API',
+    projectRef: 'CipherDrop',
+    readTime: '3 min read',
+    dateLabel: 'Dec 2026',
+    summary:
+      'How CipherDrop derives keys via PBKDF2/HKDF, encrypts payloads in-browser with AES-256-GCM, transports keys strictly in URL #hash fragments, and indexes vaults with HMAC-SHA256.',
+    sections: [
+      {
+        heading: '1. Threat Model & Key Derivation (PBKDF2 / HKDF)',
+        body: 'In a true zero-knowledge document vault, the backend, object store (Backblaze B2), and TLS termination proxies are all treated as untrusted observers. Rather than encrypting on the API server, CipherDrop generates a high-entropy 256-bit master secret in the browser—or derives one from a user passphrase using PBKDF2 with a per-file random salt—and splits it via HKDF into two cryptographically independent subkeys: an encryption key for AES-256-GCM and a blind-index key for HMAC-SHA256.',
+        codeBlock: {
+          label: 'Web Crypto API · AES-256-GCM Seal',
+          code: `const iv = crypto.getRandomValues(new Uint8Array(12));
+const ciphertext = await crypto.subtle.encrypt(
+  { name: "AES-GCM", iv, tagLength: 128 },
+  derivedAesKey,
+  plaintextBuffer
+);`,
+        },
+      },
+      {
+        heading: '2. Why the Decryption Key Lives Only in #hash',
+        body: 'Per RFC 3986, browsers never transmit URL fragment identifiers (everything after #) in HTTP request lines, Referer headers, or reverse-proxy access logs. By encoding the base64url key solely inside the fragment (e.g., /v/<vaultId>#k=<key>), the server serves the encrypted blob while decryption executes exclusively inside the recipient’s browser memory.',
+      },
+      {
+        heading: '3. Searchable Metadata via HMAC-SHA256 Blind Indexing',
+        body: 'Encrypting filenames with randomized IVs breaks exact-match database lookups. To keep queries fast without leaking plaintext tokens, the client computes a deterministic HMAC-SHA256 digest of normalized metadata using the separate HKDF subkey. The API gateway indexes only opaque digests, allowing O(1) lookups while preserving strict zero-knowledge guarantees.',
+      },
+    ],
+  },
+  {
+    id: 'note-langgraph-bullmq',
+    slug: 'preventing-llm-timeouts-langgraph-bullmq',
+    title: 'Preventing LLM Timeouts with LangGraph + BullMQ',
+    projectRef: 'Graph CV',
+    readTime: '3 min read',
+    dateLabel: 'Dec 2026',
+    summary:
+      'Why synchronous HTTP endpoints break under multi-agent LLM reasoning, how Redis/BullMQ queues isolate heavy LangGraph workers, and how lightweight status polling delivers responsive UX.',
+    sections: [
+      {
+        heading: '1. Why Synchronous HTTP Fails Multi-Agent Workflows',
+        body: 'Graph CV evaluates resume images against job descriptions using multi-node LangGraph pipelines (visual parsing, ATS rubric scoring, bullet critique, and structured rewrite synthesis). Chaining multiple multimodal LLM calls routinely takes 12–35 seconds—well beyond standard reverse-proxy and serverless HTTP timeout ceilings—causing dropped connections, wasted token spend, and unrecoverable partial failures.',
+      },
+      {
+        heading: '2. Decoupling Ingestion from Execution with BullMQ + Redis',
+        body: 'Instead of holding an HTTP socket open during inference, the Express API validates rate limits and Free/Pro tier entitlements, uploads the resume snapshot to Cloudinary, enqueues a typed job in BullMQ backed by Redis, and immediately returns HTTP 202 Accepted with a jobId. Dedicated worker processes pull jobs with configurable concurrency, exponential backoff retries, and dead-letter tracking—delivering 99.9% task reliability even during traffic bursts.',
+        codeBlock: {
+          label: 'Async Job Ingestion + Worker Flow',
+          code: `// API returns 202 immediately (<80ms)
+const job = await resumeQueue.add("evaluate-cv", {
+  imageUrl, jdText, userId, tier
+}, { attempts: 3, backoff: { type: "exponential", delay: 2000 } });
+
+return res.status(202).json({ jobId: job.id, status: "queued" });`,
+        },
+      },
+      {
+        heading: '3. Keeping the Frontend Snappy During Worker Execution',
+        body: 'The React client polls a lightweight Redis-backed status endpoint (or subscribes to state transitions) displaying granular stage progress—Queued → Vision Extraction → LangGraph ATS Audit → Ready. Once finalized, the structured enhancements stream into the client-side Monaco LaTeX editor so users refine their resume with zero backend TeX overhead.',
+      },
     ],
   },
 ];

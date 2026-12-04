@@ -13,10 +13,12 @@ import {
   ChartBar,
   ArrowClockwise,
   Fire,
+  Medal,
 } from '@phosphor-icons/react';
 import {
   ACHIEVEMENTS,
   ENGINEERING_PILLARS,
+  LEETCODE_CONSISTENCY,
   PROFILE,
   type AchievementItem,
   type EngineeringPillar,
@@ -226,37 +228,44 @@ export function CodingBento() {
                 </div>
               </div>
 
-              {/* Dynamic Hover Tooltip Readout */}
+              {/* Top-Right Consistency Micro-Stats Strip */}
               <div
-                data-testid="leetcode-hover-readout"
-                className="rounded-lg border border-zinc-800 bg-[#0B0B0F] px-3 py-1.5 font-mono text-[11px] text-zinc-300 tabular-nums"
+                data-testid="leetcode-consistency-stats"
+                className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-lg border border-zinc-800/90 bg-[#0B0B0F] px-3 py-1.5 font-mono text-[11px] text-zinc-300 tabular-nums"
               >
-                {hoveredCell ? (
-                  <span>
-                    <strong className="text-blue-300">{hoveredCell.count}</strong>{' '}
-                    {hoveredCell.count === 1 ? 'submission' : 'submissions'} ·{' '}
-                    {hoveredCell.dateLabel}
-                  </span>
-                ) : liveData ? (
-                  <span className="text-zinc-300">
-                    <strong className="text-blue-300">
-                      {liveData.heatmap.totalSubmissions.toLocaleString()}
-                    </strong>{' '}
-                    submissions · past 12 months
-                  </span>
-                ) : (
-                  <span className="text-zinc-400">Syncing LeetCode…</span>
-                )}
+                <span className="inline-flex items-center gap-1.5 font-medium text-blue-300">
+                  <Medal size={13} weight="duotone" className="text-blue-400" />
+                  <span>{LEETCODE_CONSISTENCY.badgeLabel}</span>
+                </span>
+                <span aria-hidden="true" className="text-zinc-700">
+                  •
+                </span>
+                <span className="text-zinc-400">
+                  Active Days:{' '}
+                  <strong className="text-zinc-100">
+                    {liveData?.totalActiveDays ?? LEETCODE_CONSISTENCY.fallbackActiveDays}
+                  </strong>
+                </span>
+                <span aria-hidden="true" className="text-zinc-700">
+                  •
+                </span>
+                <span className="inline-flex items-center gap-1 text-zinc-400">
+                  <Fire size={12} weight="duotone" className="text-blue-400" />
+                  <span>Max Streak:</span>
+                  <strong className="text-blue-300">
+                    {liveData?.streak ?? LEETCODE_CONSISTENCY.fallbackMaxStreak}d
+                  </strong>
+                </span>
               </div>
             </div>
 
-            {/* Live LeetCode Stats Bar */}
-            {liveData && (
-              <div
-                data-testid="leetcode-live-stats"
-                className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-zinc-800/70 py-2.5 font-mono text-xs text-zinc-400 tabular-nums"
-              >
-                {typeof liveData.totalSolved === 'number' && (
+            {/* Live LeetCode Stats & Dynamic Hover Readout Bar */}
+            <div
+              data-testid="leetcode-live-stats"
+              className="mt-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-y border-zinc-800/70 py-2.5 font-mono text-xs text-zinc-400 tabular-nums"
+            >
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                {typeof liveData?.totalSolved === 'number' ? (
                   <span>
                     LeetCode Solved:{' '}
                     <strong className="text-zinc-100">
@@ -271,26 +280,35 @@ export function CodingBento() {
                         </span>
                       )}
                   </span>
-                )}
-                {typeof liveData.totalActiveDays === 'number' && (
-                  <span>
-                    Active Days:{' '}
-                    <strong className="text-zinc-100">
-                      {liveData.totalActiveDays}
-                    </strong>
-                  </span>
-                )}
-                {typeof liveData.streak === 'number' && (
-                  <span className="inline-flex items-center gap-1">
-                    <Fire size={13} weight="duotone" className="text-blue-400" />
-                    <span>Max Streak:</span>
-                    <strong className="text-blue-300">
-                      {liveData.streak}d
-                    </strong>
+                ) : (
+                  <span className="text-zinc-500">
+                    Syncing live LeetCode breakdown…
                   </span>
                 )}
               </div>
-            )}
+
+              <div
+                data-testid="leetcode-hover-readout"
+                className="font-mono text-[11px] text-zinc-300 tabular-nums"
+              >
+                {hoveredCell ? (
+                  <span>
+                    <strong className="text-blue-300">{hoveredCell.count}</strong>{' '}
+                    {hoveredCell.count === 1 ? 'submission' : 'submissions'} ·{' '}
+                    {hoveredCell.dateLabel}
+                  </span>
+                ) : liveData ? (
+                  <span className="text-zinc-400">
+                    <strong className="text-blue-300">
+                      {liveData.heatmap.totalSubmissions.toLocaleString()}
+                    </strong>{' '}
+                    submissions · past 12 months
+                  </span>
+                ) : (
+                  <span className="text-zinc-500">Syncing LeetCode…</span>
+                )}
+              </div>
+            </div>
 
             {/* Real 52-Week LeetCode Cobalt Intensity Heatmap */}
             <div className="mt-5 overflow-x-auto pb-1">
