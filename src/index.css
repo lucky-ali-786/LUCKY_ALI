@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #060608;
+    color: #fafafa;
+    font-family: var(--font-sans);
+    scroll-behavior: auto;
+    overflow-x: clip;
+  }
+
+  body {
+    background: linear-gradient(180deg, #060608 0%, #09090b 32%, #09090b 100%);
+    min-height: 100vh;
+    overflow-x: clip;
+    letter-spacing: 0.005em;
+  }
+
+  button,
+  a {
+    cursor: pointer;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+  }
+}
+
+/* Layered dark-glass surfaces with specular top highlight */
+.glass-surface {
+  background: rgba(17, 17, 21, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid #27272a;
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+}
+
+.glass-surface-hover {
+  transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-surface-hover:hover {
+  border-color: rgba(59, 130, 246, 0.38);
+  background: rgba(20, 20, 26, 0.9);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+    0 12px 36px -16px rgba(37, 99, 235, 0.25);
+}
+
+/* Primary cobalt CTA with specular top highlight */
+.btn-cobalt {
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  border: 1px solid rgba(96, 165, 250, 0.45);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+    0 8px 24px -8px rgba(37, 99, 235, 0.55);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-cobalt:hover {
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.35),
+    0 12px 28px -8px rgba(59, 130, 246, 0.65);
+}
+
+.btn-cobalt:active {
+  transform: translateY(1px);
+}
+
+/* Hero architectural dot-grid masked radially into #09090B */
+.hero-dot-grid {
+  background-image: radial-gradient(rgba(161, 161, 170, 0.22) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 30%, #000 10%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 30%, #000 10%, transparent 75%);
+}
+
+/* Ambient cobalt spotlights (Pure CSS) */
+.hero-cobalt-spotlight {
+  background: radial-gradient(
+    ellipse 58% 48% at 62% 24%,
+    rgba(37, 99, 235, 0.16) 0%,
+    rgba(37, 99, 235, 0.06) 45%,
+    transparent 75%
+  );
+}
+
+.contact-cobalt-spotlight {
+  background: radial-gradient(
+    ellipse 64% 60% at 50% 50%,
+    rgba(37, 99, 235, 0.15) 0%,
+    rgba(37, 99, 235, 0.05) 48%,
+    transparent 76%
+  );
+}
+
+/* Subtle metallic silver-to-white display headline */
+.display-metallic {
+  background: linear-gradient(180deg, #ffffff 0%, #f4f4f5 52%, #a1a1aa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Portrait radial vignette to blend studio backdrop seamlessly into dark-glass card */
+.portrait-vignette {
+  background:
+    radial-gradient(
+      ellipse 64% 66% at 50% 42%,
+      transparent 34%,
+      rgba(17, 17, 21, 0.56) 70%,
+      rgba(17, 17, 21, 0.96) 95%,
+      #111115 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(17, 17, 21, 0.45) 0%,
+      transparent 18%,
+      transparent 58%,
+      rgba(17, 17, 21, 0.92) 90%,
+      #111115 100%
+    );
+}
+
+/* Custom subtle dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #060608;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3f3f46;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
